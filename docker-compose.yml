@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  localstack:
+    image: localstack/localstack:3.0
+    container_name: ejercicio-aws
+    ports:
+      - "4566:4566"
+      - "8080:8080"
+    environment:
+      - SERVICES=lambda,s3,dynamodb,apigateway
+      - DEBUG=1
+      - DEFAULT_REGION=us-east-1
+      - LOCALSTACK_ACKNOWLEDGE_ACCOUNT_REQUIREMENT=1
+      - GATEWAY_LISTEN=0.0.0.0:4566
+      - LOCALSTACK_ENDPOINT=http://host.docker.internal:4566
+      - LAMBDA_DOCKER_NETWORK=ejercicio-serverless_default
+    volumes:
+      - "./scripts:/docker-entrypoint-initaws.d:ro"
+      - localstack_data:/var/lib/localstack
+      - "./:/workspace"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  localstack_data:
